@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Practice — Unit 2: Time & Daily Routines (Grade 4)</title>
+<style>
+  :root{
+    --bg:#f0f9ff; --card:#fff; --accent:#2563eb; --muted:#6b7280;
+    --good:#16a34a; --warn:#f59e0b; --bad:#ef4444;
+  }
+  *{box-sizing:border-box;font-family:Inter, system-ui, Arial, Helvetica, sans-serif}
+  body{margin:0;background:linear-gradient(180deg,var(--bg),#ecfeff);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+  .app{width:980px;max-width:100%;background:var(--card);border-radius:14px;box-shadow:0 12px 30px rgba(2,6,23,0.08);overflow:hidden;display:grid;grid-template-columns:420px 1fr}
+  .left{padding:24px;background:linear-gradient(180deg,#ffffff,#f8fbff)}
+  .right{padding:22px}
+  h1{margin:0;font-size:20px}
+  .meta{color:var(--muted);font-size:13px;margin-top:6px}
+  .card{background:linear-gradient(180deg,#fff,#fbfeff);padding:14px;border-radius:12px;margin-top:14px;box-shadow:0 6px 18px rgba(59,130,246,0.03)}
+  .illustration{height:160px;border-radius:10px;background:linear-gradient(135deg,#dbeafe,#e6fffa);display:flex;align-items:center;justify-content:center;font-size:44px;color:#075985}
+  .word{font-size:42px;font-weight:800;margin:10px 0}
+  .phonetic{color:var(--muted);margin-bottom:10px}
+  .controls{display:flex;gap:8px;align-items:center}
+  button{cursor:pointer;border:0;padding:10px 14px;border-radius:10px;font-weight:600}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-ghost{background:transparent;border:1px solid #e6eefc}
+  .icon-btn{background:#fff;border:1px solid #e6eefc;padding:8px 10px;border-radius:10px;display:inline-flex;gap:8px;align-items:center}
+  .feedback{margin-top:12px;font-weight:700}
+  .feedback.good{color:var(--good)} .feedback.mid{color:var(--warn)} .feedback.bad{color:var(--bad)}
+  .builder{display:flex;gap:8px;align-items:center;margin-top:12px}
+  select, input[type="time"]{padding:8px;border-radius:8px;border:1px solid #e6eefc;font-weight:600}
+  .sentence{margin-top:10px;font-size:18px;font-weight:700}
+  .small{font-size:13px;color:var(--muted)}
+  .score-badge{margin-left:auto;font-weight:800}
+  footer{margin-top:12px;color:var(--muted);font-size:13px}
+  @media (max-width:900px){.app{grid-template-columns:1fr;}.left{order:2}}
+</style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="App luyện âm Unit 2">
+    <div class="left">
+      <h1>Unit 2 — Time & Daily Routines</h1>
+      <div class="meta">Grade 4 — Practice vocabulary & sentences</div>
+
+      <div class="card" aria-hidden>
+        <div class="illustration" id="illustration">⏰</div>
+        <div style="margin-top:12px">
+          <div class="word" id="word">get up</div>
+          <div class="phonetic" id="phonetic">/ɡet ʌp/</div>
+
+          <div style="display:flex;align-items:center;gap:10px">
+            <button class="icon-btn" id="playBtn" title="Nghe mẫu">🔊 Listen</button>
+            <button class="icon-btn" id="recordBtn" title="Ghi âm">🎤 Record</button>
+            <div class="score-badge" id="lastScore">Score: —</div>
+          </div>
+
+          <div class="feedback" id="feedback" style="min-height:28px"></div>
+
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn-ghost" id="backBtn">⬅ Back</button>
+            <button class="btn-primary" id="nextBtn">Next ➜</button>
+            <div style="margin-left:auto" class="small">Thang điểm: 1 - 10</div>
+          </div>
+        </div>
+      </div>
+
+      <footer>Cho phép truy cập micro khi trình duyệt yêu cầu. Dùng Chrome/Edge (máy tính) để có kết quả tốt nhất.</footer>
+    </div>
+
+    <div class="right">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <strong>Sentence Builder</strong>
+          <div class="small">Thực hành mẫu câu: "What time do you ...?" → "I ... at ..."</div>
+        </div>
+        <div class="small">Không lưu lịch sử</div>
+      </div>
+
+      <div class="card">
+        <div class="builder">
+          <label class="small" for="actionSelect">Action</label>
+          <select id="actionSelect" aria-label="Choose action"></select>
+
+          <label class="small" for="timeSelect">Time</label>
+          <select id="timeSelect" aria-label="Choose time"></select>
+
+          <button class="btn-primary" id="makeSentence">Make sentence</button>
+          <div style="margin-left:auto" class="small">Practice answer</div>
+        </div>
+
+        <div class="sentence" id="assembledSentence">I get up at 7 o'clock.</div>
+        <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+          <button class="icon-btn" id="playSentence">🔊 Listen sentence</button>
+          <button class="icon-btn" id="recordSentence">🎤 Record sentence</button>
+          <div id="sentenceScore" style="margin-left:auto;font-weight:700">Score: —</div>
+        </div>
+
+        <div id="sentenceFeedback" style="margin-top:10px;font-weight:700;min-height:26px"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div><strong>Vocabulary list</strong><div class="small">Nhấn từ để nhảy tới từ đó</div></div>
+          <div class="small">Voice: <select id="voiceSelect"></select></div>
+        </div>
+        <div id="wordList" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ===========================
+   Data & State
+   =========================== */
+const WORDS = [
+  {w:'get up', phon:'/ɡet ʌp/', img:'⏰'},
+  {w:'have breakfast', phon:'/hæv ˈbrɛkfəst/', img:'🍽️'},
+  {w:'go to school', phon:'/ɡoʊ tuː skuːl/', img:'🏫'},
+  {w:'go to bed', phon:'/ɡoʊ tuː bɛd/', img:'🛏️'}
+];
+const TIMES = [
+  "6 o'clock","6:30","7 o'clock","7:30","8 o'clock","8:30","9 o'clock"
+];
+let idx = 0;
+let lastScore = null;
+
+/* ===========================
+   Elements
+   =========================== */
+const wordEl = document.getElementById('word');
+const phonEl = document.getElementById('phonetic');
+const illu = document.getElementById('illustration');
+const playBtn = document.getElementById('playBtn');
+const recordBtn = document.getElementById('recordBtn');
+const nextBtn = document.getElementById('nextBtn');
+const backBtn = document.getElementById('backBtn');
+const feedbackEl = document.getElementById('feedback');
+const lastScoreEl = document.getElementById('lastScore');
+
+const actionSelect = document.getElementById('actionSelect');
+const timeSelect = document.getElementById('timeSelect');
+const makeSentenceBtn = document.getElementById('makeSentence');
+const assembledSentenceEl = document.getElementById('assembledSentence');
+const playSentenceBtn = document.getElementById('playSentence');
+const recordSentenceBtn = document.getElementById('recordSentence');
+const sentenceScoreEl = document.getElementById('sentenceScore');
+const sentenceFeedbackEl = document.getElementById('sentenceFeedback');
+
+const wordListDiv = document.getElementById('wordList');
+const voiceSelect = document.getElementById('voiceSelect');
+
+/* ===========================
+   Render / Init
+   =========================== */
+function renderVoc(){
+  const item = WORDS[idx];
+  wordEl.textContent = item.w;
+  phonEl.textContent = item.phon;
+  illu.textContent = item.img;
+  lastScoreEl.textContent = (lastScore === null) ? 'Score: —' : ('Score: ' + lastScore);
+}
+function populateActions(){
+  actionSelect.innerHTML = '';
+  WORDS.forEach(o=>{
+    const opt = document.createElement('option');
+    opt.value = o.w; opt.textContent = o.w;
+    actionSelect.appendChild(opt);
+  });
+}
+function populateTimes(){
+  timeSelect.innerHTML = '';
+  TIMES.forEach(t=>{
+    const opt = document.createElement('option');
+    opt.value = t; opt.textContent = t;
+    timeSelect.appendChild(opt);
+  });
+}
+function renderWordList(){
+  wordListDiv.innerHTML = '';
+  WORDS.forEach((t,i)=>{
+    const b = document.createElement('button');
+    b.className='btn-ghost';
+    b.textContent = t.w;
+    b.style.padding='8px 10px';
+    b.onclick = ()=>{ idx=i; lastScore=null; renderVoc(); }
+    wordListDiv.appendChild(b);
+  });
+}
+populateActions(); populateTimes(); renderWordList(); renderVoc();
+
+/* ===========================
+   Speech Synthesis (en-GB preference)
+   =========================== */
+let voices = [];
+function loadVoices(){
+  voices = speechSynthesis.getVoices() || [];
+  voiceSelect.innerHTML = '';
+  const enVoices = voices.filter(v=>v.lang && v.lang.startsWith('en'));
+  enVoices.forEach((v,i)=>{
+    const o=document.createElement('option'); o.value=i; o.textContent = `${v.name} — ${v.lang}`;
+    voiceSelect.appendChild(o);
+  });
+}
+loadVoices();
+window.speechSynthesis.onvoiceschanged = loadVoices;
+
+function speak(text, opts={rate:0.9, lang:'en-GB'}){
+  if(!('speechSynthesis' in window)){ alert('SpeechSynthesis not supported'); return; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = opts.rate; u.lang = opts.lang;
+  const sel = voiceSelect.value;
+  const enVoices = voices.filter(v=>v.lang && v.lang.startsWith('en'));
+  if(typeof sel !== 'undefined' && enVoices[sel]) u.voice = enVoices[sel];
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+/* Play clap sound (simple WebAudio burst) */
+function playClap(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = ctx.currentTime;
+    for(let i=0;i<5;i++){
+      const o = ctx.createBufferSource();
+      const buffer = ctx.createBuffer(1, ctx.sampleRate*0.05, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for(let s=0;s<data.length;s++){
+        data[s] = (Math.random()*2-1) * Math.exp(-s/data.length*6); // short noise burst
+      }
+      o.buffer = buffer;
+      const g = ctx.createGain(); g.gain.value = 0.6/(i+1);
+      o.connect(g); g.connect(ctx.destination);
+      const start = now + i*0.04;
+      o.start(start);
+      o.stop(start + 0.06 + Math.random()*0.02);
+    }
+  }catch(e){ /* ignore if not supported */ }
+}
+
+/* ===========================
+   Play & Record single words
+   =========================== */
+playBtn.onclick = ()=>{ speak(WORDS[idx].w, {lang:'en-GB'}); }
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let recognizer = null;
+if(SpeechRecognition){ recognizer = new SpeechRecognition(); recognizer.lang='en-GB'; recognizer.interimResults=false; recognizer.maxAlternatives=1; }
+
+recordBtn.onclick = ()=>{
+  feedbackEl.textContent = 'Listening...'; feedbackEl.className='';
+  if(!recognizer){ alert('Trình duyệt không hỗ trợ Speech Recognition. Dùng Chrome/Edge (máy tính).'); feedbackEl.textContent='Recognition not supported'; feedbackEl.className='feedback bad'; return; }
+  recognizer.onresult = (ev)=>{ const transcript = ev.results[0][0].transcript; evaluateWord(transcript); };
+  recognizer.onerror = (ev)=>{ feedbackEl.textContent = 'Recognition error. Try again.'; feedbackEl.className='feedback bad'; };
+  recognizer.start();
+};
+
+function evaluateWord(transcript){
+  const target = WORDS[idx].w.toLowerCase();
+  const rec = transcript.toLowerCase();
+  const score = scoreSimilarity(target, rec);
+  lastScore = score;
+  // feedback
+  if(score >= 8){
+    feedbackEl.textContent = 'Excellent! Good job! 🎉';
+    feedbackEl.className = 'feedback good';
+    playClap();
+    speak('Excellent! Good!', {lang:'en-GB'});
+  } else if(score >= 5){
+    feedbackEl.textContent = 'You can do it better — keep trying!';
+    feedbackEl.className = 'feedback mid';
+    speak('You can do it better', {lang:'en-GB'});
+  } else {
+    feedbackEl.textContent = 'Please try again. Listen and repeat.';
+    feedbackEl.className = 'feedback bad';
+    speak('You can do it better. Try again.', {lang:'en-GB'});
+  }
+  lastScoreEl.textContent = 'Score: ' + score;
+}
+
+/* ===========================
+   Sentence builder: make & play
+   =========================== */
+function assembleSentence(){
+  const act = actionSelect.value; // e.g. 'get up'
+  const t = timeSelect.value;     // e.g. "7 o'clock"
+  // We will build: "What time do you [verb phrase]?" and answer: "I [verb phrase] at [time]."
+  // For reading we'd prefer natural contraction for "I get up at 7 o'clock."
+  const answer = `I ${act} at ${t}.`;
+  assembledSentenceEl.textContent = answer;
+  sentenceScoreEl.textContent = 'Score: —';
+  sentenceFeedbackEl.textContent = '';
+}
+makeSentenceBtn.onclick = assembleSentence;
+assembleSentence();
+
+playSentenceBtn.onclick = ()=>{
+  const s = assembledSentenceEl.textContent;
+  // speak with slight pause after I... add a comma to encourage natural pause
+  speak(s, {lang:'en-GB', rate:0.95});
+};
+
+/* Record sentence and score */
+recordSentenceBtn.onclick = ()=>{
+  sentenceFeedbackEl.textContent = 'Listening...';
+  sentenceFeedbackEl.className='';
+  if(!recognizer){ alert('Speech Recognition không được hỗ trợ. Dùng Chrome/Edge.'); sentenceFeedbackEl.textContent='Recognition not supported'; sentenceFeedbackEl.className='feedback bad'; return; }
+  // Use a fresh recognizer instance to avoid callback conflicts
+  const r = new SpeechRecognition(); r.lang='en-GB'; r.interimResults=false; r.maxAlternatives=1;
+  r.onresult = (ev)=>{ const transcript = ev.results[0][0].transcript; evaluateSentence(transcript); };
+  r.onerror = (ev)=>{ sentenceFeedbackEl.textContent='Recognition error — try again.'; sentenceFeedbackEl.className='feedback bad'; };
+  r.start();
+};
+
+function evaluateSentence(transcript){
+  const expected = assembledSentenceEl.textContent.toLowerCase().replace(/[.,!?]/g,'').trim();
+  const rec = transcript.toLowerCase().replace(/[.,!?]/g,'').trim();
+  const score = scoreSimilarity(expected, rec);
+  sentenceScoreEl.textContent = 'Score: ' + score;
+  // Feedback mapping
+  if(score >= 8){
+    sentenceFeedbackEl.textContent = 'Excellent! You said it very well! 🎉';
+    sentenceFeedbackEl.className = 'feedback good';
+    playClap();
+    speak('Excellent! Well done!', {lang:'en-GB'});
+  } else if(score >= 5){
+    sentenceFeedbackEl.textContent = 'Good attempt — you can do it better!';
+    sentenceFeedbackEl.className = 'feedback mid';
+    speak('Good attempt. You can do it better!', {lang:'en-GB'});
+  } else {
+    sentenceFeedbackEl.textContent = 'Please listen to the model and try again.';
+    sentenceFeedbackEl.className = 'feedback bad';
+    speak('Please listen and try again.', {lang:'en-GB'});
+  }
+
+  // If very low, show simple pronunciation hint (not phoneme-level, but helpful)
+  if(score <= 4){
+    sentenceFeedbackEl.textContent += ' Tip: listen to the model carefully, check the verb and the time phrase.';
+  }
+}
+
+/* ===========================
+   Scoring helpers (Levenshtein-based similarity -> 1..10)
+   =========================== */
+function levenshtein(a,b){
+  if(a===b) return 0;
+  if(a.length===0) return b.length;
+  if(b.length===0) return a.length;
+  const da = a.split(''); const db = b.split('');
+  const m = da.length, n = db.length;
+  const dp = Array.from({length:m+1},()=>Array(n+1).fill(0));
+  for(let i=0;i<=m;i++) dp[i][0]=i;
+  for(let j=0;j<=n;j++) dp[0][j]=j;
+  for(let i=1;i<=m;i++){
+    for(let j=1;j<=n;j++){
+      const cost = da[i-1] === db[j-1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i-1][j]+1, dp[i][j-1]+1, dp[i-1][j-1]+cost);
+    }
+  }
+  return dp[m][n];
+}
+function scoreSimilarity(a,b){
+  const aa = a.trim().toLowerCase(); const bb = b.trim().toLowerCase();
+  // If either is empty => score 1
+  if(aa.length===0 || bb.length===0) return 1;
+  const d = levenshtein(aa,bb);
+  const max = Math.max(aa.length, bb.length);
+  const sim = Math.max(0, 1 - d/max); // 0..1
+  let scaled = Math.round(sim * 10);
+  if(scaled < 1) scaled = 1;
+  return scaled;
+}
+
+/* ===========================
+   Word navigation
+   =========================== */
+nextBtn.onclick = ()=>{ idx = (idx+1) % WORDS.length; lastScore = null; renderVoc(); }
+backBtn.onclick = ()=>{ idx = (idx-1 + WORDS.length) % WORDS.length; lastScore = null; renderVoc(); }
+
+/* Populate voice select already handled earlier */
+
+/* Keyboard shortcuts */
+window.addEventListener('keydown', e=>{
+  if(e.key === ' ') { e.preventDefault(); playBtn.click(); }
+  if(e.key === 'Enter') { recordBtn.click(); }
+});
+</script>
+</body>
+</html>
