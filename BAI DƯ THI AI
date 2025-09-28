@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Practice App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>🎧 English Practice App</h1>
+  <p>Click 🔊 to listen, then press 🎤 to record your voice!</p>
+
+  <div class="word-card">
+    <span id="word">get up</span>
+    <button onclick="playWord()">🔊</button>
+    <button onclick="startRecording()">🎤</button>
+  </div>
+
+  <p id="result"></p>
+  <audio id="audioPlayer"></audio>
+
+  <script src="script.js"></script>
+</body>
+</html>
